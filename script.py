@@ -5,7 +5,18 @@ Press a key and watch what happens.
 
 R = red circle, B = blue square
 H = draw a house, D = dog, C = cat
-S = yellow star, M = cow, SPACE = clean the screen
+S = yellow star, M = cow,
+SPACE = clean the screen
+
+Draw Mode:
+Drag the turtle with the mouse to draw .
+R B G Y O P K = change color (red, blue, green, yellow, orange, purple, black)
+E = eraser (paints white)
+UP arrow = fatter pencil
+DOWN arrow = thinner pencil
+SPACE = clean the screen
+
+In both modes: QUIT button (top right) closes the game, ESC goes home.
 
 """
 
@@ -27,6 +38,59 @@ label = turtle.Turtle()
 label.hideturtle()
 #label.color("red")
 label.penup()
+
+ui = turtle.Turtle()
+ui.hideturtle()
+ui.penup()
+ui.speed(0)
+
+hud = turtle.Turtle()
+hud.hideturtle()
+hud.penup()
+hud.speed(0)
+
+hint = turtle.Turtle()
+hint.hideturtle()
+hint.penup()
+hint.speed(0)
+
+mode = "home"
+
+#Buttons: (left, right, bottom, top)
+PLAY_BUTTON = (-230, -30, -90, -10)
+DRAW_BUTTON = (30, 230, -90, -10)
+QUIT_BUTTON = (300, 380, 245, 285)
+
+
+# ------ Buttons ------
+def draw_button(pen, rect, text, fill, outline, text_color, size, text_up):
+    left, right, bottom, top = rect
+    pen.color(outline, fill)
+    pen.pensize(4)
+    pen.penup()
+    pen.goto(left, bottom)
+    pen.setheading(0)
+    pen.pendown()
+    pen.begin_fill()
+    for _ in range(2):
+        pen.forward(right - left)
+        pen.left(90)
+        pen.forward(top - bottom)
+        pen.left(90)
+    pen.end_fill()
+    pen.penup()
+    pen.color(text_color)
+    pen.goto((left + right)/2, bottom + text_up)
+    pen.write(text, align="center", font=("Arial", size, "bold"))
+
+def hit (rect, x, y):
+    left, right, bottom, top = rect
+    return left <= x <= right and bottom <= y <= top
+
+def draw_quit_button():
+    draw_button(hud, QUIT_BUTTON, "QUIT", "tomato", "darkred", "white", 16, 10)
+
+
 
 
 #------ Sound ------
