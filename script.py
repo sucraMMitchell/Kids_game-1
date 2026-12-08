@@ -26,7 +26,7 @@ import sys
 import turtle
 
 screen = turtle.Screen()
-screen.title("My First Game!")
+screen.title("Marcus Jr Game!")
 screen.setup(width=800, height=600)
 screen.bgcolor("white")
 
@@ -89,6 +89,19 @@ def hit (rect, x, y):
 
 def draw_quit_button():
     draw_button(hud, QUIT_BUTTON, "QUIT", "tomato", "darkred", "white", 16, 10)
+
+def on_click(x,y):
+    if mode == "home":
+        if hit(PLAY_BUTTON, x, y):
+            start_game()
+        elif hit(DRAW_BUTTON, x, y):
+            start_draw()
+    else:
+        if hit(QUIT_BUTTON, x, y):
+            quit_program()
+
+def quit_program():
+    screen.bye()
 
 
 
@@ -197,19 +210,144 @@ def clean():
     t.clear()
     label.clear()
 
+# ------ Draw mode colors ------
+def set_color(color):
+    t.color(color)
+
+def bigger_pen():
+    t.pensize(min(t.pensize() + 4, 40))
+
+def smaller_pen():
+    t.pensize(max(t.pensize() - 4, 2))
+
+
+DRAW_COLORS = {
+    "r" : "red",
+    "b" : "blue",
+    "g" : "green",
+    "y" : "yellow",
+    "o" : "orange",
+    "p" : "purple",
+    "k" : "black",
+    "s" : "saddlebrown",
+    "e" : "white",      #eraser paints with the background color
+}
 
 # ------ Keys ------
-screen.onkey(red_circle, "r")
-screen.onkey(blue_square, "b")
-screen.onkey(yellow_star, "s")
-screen.onkey(draw_house, "h")
-screen.onkey(dog, "d")
-screen.onkey(cat, "c")
-screen.onkey(cow, "m")
-screen.onkey(clean, "space")
+GAME_KEYS = {
+    "r" : red_circle(),
+    "b" : blue_square(),
+    "s" : yellow_star(),
+    "h" : draw_house(),
+    "d" : dog,
+    "c" : cat,
+    "m" : cow,
+    "space" : clean,
+}
+
+DRAW_KEYS = {key: lambda c=color: set_color(color) for key, color in DRAW_COLORS.items()}
+DRAW_KEYS["space"] = clean()
+DRAW_KEYS["Up"] = bigger_pen()
+DRAW_KEYS["Down"] = smaller_pen()
+
+ALL_KEYS = set(GAME_KEYS) | set(DRAW_KEYS) | {"ESCAPE", "Return"}
+
+def turn_off_all_keys():
+    for key in ALL_KEYS:
+        screen.onkey(None, key)
+
+# ------ Home Screen ------
+def draw_home():
+    global mode
+    mode = "home"
+
+    t.ondrag(None)
+    t.clear()
+    t.hideturtle()
+    label.clear()
+    ui.clear()
+    hud.clear()
+    hint.clear()
+    screen.bgcolor("lightskyblue")
+    turn_off_all_keys()
+
+    ui.color("navy")
+    ui.goto(0, 80)
+    ui.write("Juniors Game", align="center", font=("Arial", 65, "bold"))
+
+    draw_button(ui, PLAY_BUTTON, "PLAY", "limegreen", "darkgreen", "white", 32, 12)
+    draw_button(ui, DRAW_BUTTON, "DRAW", "orange", "darkorange", "white", 32, 12)
+
+    ui.color("navy")
+    ui.goto(0, -150)
+    ui.write("Pick PLAY or DRAW", align="center", font=("Arial", 20, "normal"))
+
+    screen.onkey(start_game, "Return")
+    screen.listen()
 
 
-screen.listen()
+# ------ PLAY mode ------
+def start_game():
+    global mode
+    mode = "game"
+
+    ui.clear()
+    hint.clear()
+    turn_off_all_keys()
+    screen.bgcolor("white")
+
+    t.clear()
+    t.ondrag(None)
+    t.shapesize(1)
+    t.pensize(5)
+    t.penup()
+    t.goto(0, 0)
+    t.showturtle()
+
+    draw_quit_button()
+
+    for key, action in GAME_KEYS.items():
+        screen.onkey(action, key)
+    screen.onkey(draw_home, "Escape")
+    screen.listen()
+
+# ------ DRAW Mode ------
+
+def start_draw():
+    global mode
+    mode = "draw"
+
+    ui.clear()
+    turn_off_all_keys()
+    screen.bgcolor("white")
+
+    t.clear()
+    label.clear()
+    t.shapesize(2)
+    t.pensize(8)
+    t.color("black")
+    t.penup()
+    t.goto(0, 0)
+    t.setheading(0)
+    t.pendown()
+    t.showturtle()
+    t.ondrag(t.goto)        #drag the turtle to draw
+
+    draw_quit_button()
+
+    hint.color("gray")
+    hint.goto(0, -280)
+    hint.write("Drag the turtle!  R B G Y O P K = colors  E = erase  UP/DOWN = size  SPACE = clean",
+               align="center", font=("Arial", 16, "normal"))
+
+    for key, action in DRAW_KEYS.items():
+        screen.onkey(action, key)
+    screen.onkey(draw_home, "Escape")
+    screen.listen()
+
+
+screen.onclick(on_click)
+draw_home()
 screen.mainloop()
 
 
